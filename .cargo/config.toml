@@ -1,0 +1,4 @@
+# 在 wslc 容器内交叉编译：x86_64-pc-windows-gnu（mingw-w64 链接器）
+# -static -static-libgcc：产物 exe 不依赖 VC++ 运行库，开箱即用
+[target.x86_64-pc-windows-gnu]
+rustflags = ["-C", "link-args=-static -static-libgcc"]

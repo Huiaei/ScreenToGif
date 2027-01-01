@@ -1,133 +1,48 @@
-<p align="center">
-  <a href="https://github.com/NickeManarin/ScreenToGif" target="_blank">
-    <img align="center" alt="screen recorder" src="https://nickemanarin.github.io/ScreenToGif-Website/logos/ms-icon-144x144.png" />
-  </a>
-</p>
+# rgif —— 便携屏幕录制 GIF 工具（Rust 重写）
 
-<p align="center">
-  <a href="https://github.com/NickeManarin/ScreenToGif/stargazers" target="_blank">
-    <img alt="GitHub stars" src="https://img.shields.io/github/stars/NickeManarin/ScreenToGif.svg" />
-  </a>
+> **基于 [ScreenToGif](https://github.com/NickeManarin/ScreenToGif)（MS-PL 许可）的净室 Rust 重写**。
+> 仅参考原项目的功能行为，未复用任何原代码；原项目使用 .NET（新版依赖 .NET 11 运行时），
+> 本项目以纯 Rust 实现相同核心能力，目标是**单 exe、零运行时依赖、开箱即用**。
 
-  <a href="https://github.com/NickeManarin/ScreenToGif/releases" target="_blank">
-    <img alt="All releases" src="https://img.shields.io/github/downloads/NickeManarin/ScreenToGif/total.svg" />
-  </a>
+## 特性
 
-  <a href="https://chocolatey.org/packages/screentogif" target="_blank">
-    <img alt="All Chocolatey releases" src="https://img.shields.io/chocolatey/dt/screentogif.svg" />
-  </a>
-</p>
+- **开箱即用**：单个 exe，静态链接，无需 .NET / VC++ 运行库，拷到任何 Windows x64 机器直接运行
+- **零第三方 crate**：Win32 采集与 GIF 编码均为手写实现（FFI 只调用系统 DLL），供应链面积极小
+- 屏幕区域录制（全屏半透明覆盖窗拖拽选框，或 `--area x,y,w,h` 指定）
+- 逐帧 GDI 采集（支持高 DPI，`SetProcessDPIAware`）
+- GIF89a 编码：中位切分调色板量化 + LZW 压缩，每帧独立局部调色板
+- 帧率自适应回放：按每帧实际采集耗时写入延迟，长录制不失速
+- 录制中按 `ESC` 停止并自动保存
 
-<h1 align="center">
-  ScreenToGif 🎬
-  <a href="http://www.screentogif.com/" target="_blank">screentogif.com</a>
-</h1>
+## 用法
 
-<p align="center">This tool allows you to record a selected area of your <strong>screen</strong>, live feed from your <strong>webcam</strong> or live drawings from a <strong>sketchboard</strong>. Afterward, you can edit and save the animation as a gif, apng, video, psd or png image.</p>
+```
+rgif                        # 弹出选框，拖拽选择区域后自动开始录制
+rgif --area 100,100,800,600 --fps 15 --out demo.gif
+rgif --max 120              # 最长录制 120 秒
+```
 
-<p align="center">
-  <a href="https://github.com/NickeManarin/ScreenToGif/releases" target="_blank">
-    <img align="center" alt="download" src="https://nickemanarin.github.io/ScreenToGif-Website/wiki/download-now.png"/>
-  </a>
-</p>
+录制中按 `ESC` 停止并保存 GIF。
 
-<p align="center">
-  <a href="https://www.microsoft.com/en-us/p/screentogif/9n3sqk8pds8g" target="_blank">
-    <img align="center" alt="download Microsoft Store" src="https://nickemanarin.github.io/ScreenToGif-Website/wiki/download-store.png"/>
-  </a>
+## 构建（wslc 容器内交叉编译）
 
-  <a href="https://chocolatey.org/packages/screentogif" target="_blank">
-    <img align="center" alt="Download from Chocolatey" src="https://nickemanarin.github.io/ScreenToGif-Website/wiki/download-chocolatey.png"/>
-  </a>
-</p>
+```bash
+# 容器内准备（一次性）
+rustup target add x86_64-pc-windows-gnu
+apt install mingw-w64
 
-<p align="center">
-  <g-emoji ios-version="6.0" fallback-src="https://assets-cdn.github.com/images/icons/emoji/unicode/26a0.png" alias="warning">⚠️</g-emoji>
-  Attention, it requires <a href="https://dotnet.microsoft.com/en-us/download/dotnet/11.0/runtime">.NET 11 Desktop Runtime</a> (or above).
-  <g-emoji ios-version="6.0" fallback-src="https://assets-cdn.github.com/images/icons/emoji/unicode/26a0.png" alias="warning">⚠️</g-emoji>
-</p>
+# 交叉编译
+cargo build --release --target x86_64-pc-windows-gnu
+# 产物: target/x86_64-pc-windows-gnu/release/rgif.exe（静态链接，免依赖）
+```
 
-<p align="center">
-  <a href="https://github.com/NickeManarin/ScreenToGif/releases/latest" target="_blank">
-    <img alt="Latest GitHub release" src="https://img.shields.io/github/release/nickemanarin/screentogif.svg" />
-  </a>
+## 许可证与合规（MS-PL）
 
-  <a href="https://chocolatey.org/packages/screentogif" target="_blank">
-    <img alt="Latest Chocolatey release" src="https://img.shields.io/chocolatey/v/screentogif.svg" />
-  </a>
+原项目 ScreenToGif 采用 [Microsoft Public License (MS-PL)](LICENSE.txt)。依据其第 2(A) 条，
+允许制作衍生作品并分发；本项目遵循以下义务：
 
-  <a href="https://github.com/NickeManarin/ScreenToGif/wiki/Help" target="_blank">
-    <img alt="Documentation WIP" src="https://img.shields.io/badge/Docs-WIP-red.svg" />
-  </a>
+1. **商标（第 3A 条）**：本项目不使用 "ScreenToGif" 名称、原作者署名或原 logo，程序名为 `rgif`；
+2. **声明保留（第 3C 条）**：随源码分发原项目 `LICENSE.txt` 全文；
+3. **源码分发（第 3D 条）**：本项目分发源码时附完整 MS-PL 文本（见 LICENSE.txt），与衍生作品一同发布。
 
-  <a href="https://github.com/NickeManarin/ScreenToGif/issues" target="_blank">
-    <img alt="Issues" src="https://img.shields.io/github/issues/NickeManarin/ScreenToGif.svg" />
-  </a>
-
-  <a style="text-decoration:none" href="https://discord.gg/XgEqDHX">
-    <img src="https://img.shields.io/discord/318260719680356352.svg" alt="Discord" />
-  </a>
-</p>
-	
-<h2>Would you like to help the project?</h2>
-
- * PayPal donation: [![PayPal page](https://img.shields.io/badge/donate-Paypal-fd8200.svg)](https://www.paypal.com/cgi-bin/webscr?cmd=_donations&business=JCY2BGLULSWVJ&lc=US&item_name=ScreenToGif&item_number=screentogif&currency_code=USD&bn=PP%2dDonationsBF%3abtn_donateCC_LG%2egif%3aNonHosted)
- * Patreon subscription: [![Patreon subscription](https://img.shields.io/badge/subscribe-Patreon-orange.svg)](https://www.patreon.com/nicke)
- * Ko-fi donation: [![ko-fi](https://www.ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/B0B7Y5Z9)
- * Flattr subscription: https://flattr.com/@NickeManarin/domain/screentogif.com 
- * Steam wishlist: [![Steam wishlist](https://img.shields.io/badge/donate-Steam-171a21.svg)](http://steamcommunity.com/id/nickesm/wishlist)
- * GOG Galaxy wishlist: https://www.gog.com/u/Nickesm/wishlist
- * Amazon wishlist: https://www.amazon.com/hz/wishlist/ls/2S54SRWY2K8KF?ref_=wl_share
- * Feedback (reporting bugs, ideas, etc) [![Author's Twitter](https://img.shields.io/badge/Twitter-%40NickeManarin-blue.svg)](https://twitter.com/NickeManarin)
- * [Anyone can still contribute to the localization of the app/website/installer](https://github.com/NickeManarin/ScreenToGif/blob/master/LOCALIZATION.md)
- * Create a review. :)
-
-
-<h2>Please, avoid selling this app as yours</h2>
-I don't care if you copy the source code to use in your project, but please avoid simply changing the name and selling as your work. 
-That's not why I'm sharing the source code, at all.
-
-<h2>Screenshots</h2>
-
-<p align="center">
- <img align="center" alt="start up" src="https://nickemanarin.github.io/ScreenToGif-Website/media/Recorder.png" />
-</p>
-
-<p align="center">
- <img align="center" alt="start up" src="https://nickemanarin.github.io/ScreenToGif-Website/media/Startup.png" />
-</p>
-
-<p align="center">
-  <img align="center" alt="editor" src="https://nickemanarin.github.io/ScreenToGif-Website/media/Editor.gif" />
-</p>
-
-<p align="center">
-  <img align="center" alt="option" src="https://nickemanarin.github.io/ScreenToGif-Website/media/Options.gif" />
-</p>
-
-<p align="center">
-  <img align="center" alt="keystrokes" src="https://nickemanarin.github.io/ScreenToGif-Website/media/Keys.gif" />
-</p>
-
-<h2>Mentions</h2>
-
-<table>
-	<tr>
-		<th>Website</th>
-	</tr>
-	<tr>
-		<td><a href="https://www.chip.de/downloads/Screen-To-Gif_65993193.html">Chip</a></td>
-	</tr>
-	<tr>
-		<td><a href="https://www.softpedia.com/get/Multimedia/Graphic/Graphic-Others/Screen-to-Gif.shtml">Softpedia</a></td>
-	</tr>
-	<tr>
-		<td><a href="https://www.portablefreeware.com/index.php?id=2895">PortableFreeware</a></td>
-	</tr>
-</table>
-
-<h2>The creator also distributes this app via these websites</h2>
-
-* [Chocolatey](https://chocolatey.org/packages/screentogif)
-* [FOSSHUB](https://www.fosshub.com/ScreenToGif.html)
-* [Microsoft Store](https://www.microsoft.com/en-us/p/screentogif/9n3sqk8pds8g)
+本仓库中 `LICENSE.txt` 为原项目随源文件分发的 MS-PL 许可文本副本。

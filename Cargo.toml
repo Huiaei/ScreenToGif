@@ -1,0 +1,19 @@
+[package]
+name = "rgif"
+version = "0.1.0"
+edition = "2021"
+description = "Portable screen-to-GIF recorder. Clean-room Rust rewrite inspired by ScreenToGif (MS-PL)."
+
+[[bin]]
+name = "rgif"
+path = "src/main.rs"
+
+# 零外部依赖：仅 std + 系统 DLL FFI，无需任何 crates.io 包
+[dependencies]
+
+[profile.release]
+opt-level = 3
+lto = true
+strip = true
+panic = "abort"
+codegen-units = 1
